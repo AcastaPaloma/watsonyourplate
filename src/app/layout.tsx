@@ -12,17 +12,21 @@ const sourceSerif = Source_Serif_4({
   axes: ["opsz"],
 });
 
+// The whole site is lower-case: body text via CSS, tab titles / previews here.
+const name = site.name.toLowerCase();
+const description = site.description.toLowerCase();
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://watyp.vercel.app"),
   title: {
-    default: site.name,
-    template: `%s | ${site.name}`,
+    default: name,
+    template: `%s | ${name}`,
   },
-  description: site.description,
+  description,
   openGraph: {
-    title: site.name,
-    description: site.description,
-    siteName: site.name,
+    title: name,
+    description,
+    siteName: name,
     type: "website",
     locale: "en_CA",
   },
@@ -31,7 +35,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${sourceSerif.variable} h-full`}>
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col lowercase">
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />

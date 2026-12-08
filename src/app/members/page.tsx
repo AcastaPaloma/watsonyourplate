@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { members } from "@/data/members";
 
 export const metadata: Metadata = {
-  title: "Members",
-  description: "Email any member to join in.",
+  title: "members",
+  description: "email any member to join in.",
 };
 
 export default function MembersPage() {
@@ -19,10 +19,10 @@ export default function MembersPage() {
             <li key={m.email}>
               <a
                 href={`mailto:${m.email}`}
-                className="aura-row flex flex-wrap items-baseline justify-between gap-x-8 py-3 text-lg font-extralight leading-7 text-ink outline-none"
+                className="aura-row group flex flex-wrap items-baseline justify-between gap-x-8 py-3 text-lg font-extralight leading-7 text-ink outline-none"
               >
                 <span>{m.name.toLowerCase()}</span>
-                <span className="text-neutral-500">{m.email.toLowerCase()}</span>
+                <span className="text-blue-600 underline decoration-blue-600/30 underline-offset-4 transition-colors group-hover:decoration-blue-600">{m.email.toLowerCase()}</span>
               </a>
             </li>
           ))}

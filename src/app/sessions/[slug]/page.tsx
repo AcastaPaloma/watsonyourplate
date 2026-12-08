@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/sessions/[slug]">
   const { slug } = await params;
   const session = getSession(slug);
   if (!session) return {};
-  return { title: session.title, description: session.description };
+  return { title: session.title.toLowerCase(), description: session.description.toLowerCase() };
 }
 
 export default async function SessionPage({ params }: PageProps<"/sessions/[slug]">) {
@@ -65,7 +65,7 @@ export default async function SessionPage({ params }: PageProps<"/sessions/[slug
           <div>
             <Link
               href="/sessions"
-              className="mb-3 mt-4 inline-block bg-black px-2.5 py-1 text-[11px] font-light uppercase leading-[1.2] tracking-[0.05em] text-white"
+              className="mb-3 mt-4 inline-block bg-black px-2.5 py-1 text-[11px] font-light leading-[1.2] tracking-[0.05em] text-white"
             >
               Session {pad2(session.number)}
             </Link>

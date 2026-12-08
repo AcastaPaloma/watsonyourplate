@@ -4,7 +4,7 @@ import { SessionGrid } from "@/components/SessionCard";
 import { getSessions } from "@/data/sessions";
 
 export const metadata: Metadata = {
-  title: "Past Sessions",
+  title: "past sessions",
 };
 
 export default function SessionsPage() {

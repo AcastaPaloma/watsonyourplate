@@ -15,6 +15,8 @@ Everything lives in `src/data/`:
 | `members.ts` | Name + email. Rendered lower-cased on `/members`. "Join Us" links there. |
 | `site.ts` | Club name, description, footer tagline and footer links. |
 
+All visible text is lower-cased with CSS (`lowercase` on `<body>`), so type content in normal case.
+
 Each session gets a playing card by its number (#1 → A♠, #2 → 2♥, …) and a Waterloo term badge (W/S/F + year) computed from its date.
 
 ## Type

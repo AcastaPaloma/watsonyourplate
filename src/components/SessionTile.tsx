@@ -34,7 +34,7 @@ export function SessionTile({
 
       {/* card index, top-left */}
       <div
-        className={`absolute left-[3.4cqw] top-[2.6cqw] flex flex-col items-center font-serif leading-none ${suitColor}`}
+        className={`absolute left-[3.4cqw] top-[2.6cqw] flex flex-col items-center font-serif normal-case leading-none ${suitColor}`}
         aria-hidden="true"
       >
         <span className="text-[6cqw] font-medium tracking-[-0.02em]">{card.rank}</span>
@@ -49,7 +49,7 @@ export function SessionTile({
           </div>
         ) : (
           <>
-            <div className="text-[3.3cqw] font-light uppercase leading-none tracking-[0.14em] text-beige-light/75">
+            <div className="text-[3.3cqw] font-light leading-none tracking-[0.14em] text-beige-light/75">
               {formatWeekdayTime(session.startsAt)}
             </div>
             <div className="mt-[2.2cqw] text-[10.5cqw] font-extralight leading-none tracking-[-0.01em]">
