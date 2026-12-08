@@ -104,6 +104,7 @@ const sessions: Session[] = [
         summary: "An automated content pipeline that improves itself using Claude.",
       },
       {
+        name: "Shao Ming Wu",
         x: "shaomng",
         topic: "Ego data to simulation",
         summary: "A pipeline that turns ego data into simulation.",
