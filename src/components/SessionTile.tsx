@@ -1,4 +1,4 @@
-import type { Session } from "@/data/sessions";
+import type { SessionEntry } from "@/data/sessions";
 import { formatMonthDay, formatWeekdayTime, sessionCard, termCode } from "@/lib/format";
 
 /**
@@ -12,7 +12,7 @@ export function SessionTile({
   compact = false,
   className = "",
 }: {
-  session: Session;
+  session: SessionEntry;
   hover?: boolean;
   /** Thumbnail size: drop the small lines that would be unreadable. */
   compact?: boolean;
@@ -45,15 +45,15 @@ export function SessionTile({
       <div className="absolute inset-0 flex flex-col items-center justify-center px-[10cqw] text-center">
         {compact ? (
           <div className="text-[12cqw] font-extralight leading-none tracking-[-0.01em]">
-            {formatMonthDay(session.startsAt)}
+            {formatMonthDay(session)}
           </div>
         ) : (
           <>
             <div className="text-[3.3cqw] font-light leading-none tracking-[0.14em] text-beige-light/75">
-              {formatWeekdayTime(session.startsAt)}
+              {formatWeekdayTime(session)}
             </div>
             <div className="mt-[2.2cqw] text-[10.5cqw] font-extralight leading-none tracking-[-0.01em]">
-              {formatMonthDay(session.startsAt)}
+              {formatMonthDay(session)}
             </div>
             <div className="mt-[3cqw] text-[3.8cqw] font-light leading-tight text-beige-light/80">
               {session.location}
@@ -67,7 +67,7 @@ export function SessionTile({
 
       {/* YC's duration badge, carrying the Waterloo term instead */}
       <div className="absolute bottom-1.5 right-1 z-30 rounded-md bg-gray-900 px-1 py-0.5 text-xs font-medium leading-4 text-white">
-        {termCode(session.startsAt)}
+        {termCode(session)}
       </div>
 
       {hover && (

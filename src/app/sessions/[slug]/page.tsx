@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SessionTile } from "@/components/SessionTile";
 import { site } from "@/data/site";
-import { getSession, getSessions, type Session } from "@/data/sessions";
+import { getSession, getSessions, type Media, type Person, type SessionEntry } from "@/data/sessions";
 import {
   formatLongDate,
   formatShortDate,
@@ -11,8 +12,10 @@ import {
   joinNames,
   mediaLabel,
   pad2,
+  personName,
   presenterCount,
   termCode,
+  xUrl,
   youtubeId,
 } from "@/lib/format";
 
@@ -28,8 +31,15 @@ export async function generateMetadata({ params }: PageProps<"/sessions/[slug]">
   const { slug } = await params;
   const session = getSession(slug);
   if (!session) return {};
-  return { title: session.title.toLowerCase(), description: session.description.toLowerCase() };
+  const cover = session.photos?.[0];
+  return {
+    title: session.title.toLowerCase(),
+    description: session.description.toLowerCase(),
+    openGraph: cover ? { images: [{ url: cover.src, width: cover.width, height: cover.height }] } : undefined,
+  };
 }
+
+const h2 = "text-xl font-medium leading-7 text-black";
 
 export default async function SessionPage({ params }: PageProps<"/sessions/[slug]">) {
   const { slug } = await params;
@@ -41,7 +51,8 @@ export default async function SessionPage({ params }: PageProps<"/sessions/[slug
   const upNext = all[idx + 1] ?? all.find((s) => s.slug !== session.slug);
   const more = all.filter((s) => s.slug !== session.slug && s.slug !== upNext?.slug).slice(0, 4);
   const videoId = session.recording ? youtubeId(session.recording) : null;
-  const names = [...new Set(session.presenters.map((p) => p.name))];
+  const names = [...new Set(session.presenters.map(personName))];
+  const time = formatTimeRange(session);
 
   return (
     <div className="mx-auto max-w-page px-4 pb-16 pt-6">
@@ -78,7 +89,7 @@ export default async function SessionPage({ params }: PageProps<"/sessions/[slug
               <iframe
                 className="aspect-video w-full"
                 src={`https://www.youtube-nocookie.com/embed/${videoId}`}
-                title={`${session.title} — recording`}
+                title={`${session.title}: recording`}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
               />
@@ -88,9 +99,13 @@ export default async function SessionPage({ params }: PageProps<"/sessions/[slug
           </div>
 
           <div className="mb-1 mt-2 flex flex-wrap items-center text-sm leading-5 text-neutral-500">
-            <span>{formatLongDate(session.startsAt)}</span>
-            <Dot />
-            <span>{formatTimeRange(session.startsAt, session.endsAt)}</span>
+            <span>{formatLongDate(session)}</span>
+            {time ? (
+              <>
+                <Dot />
+                <span>{time}</span>
+              </>
+            ) : null}
             <Dot />
             <span>{session.location}</span>
           </div>
@@ -99,45 +114,83 @@ export default async function SessionPage({ params }: PageProps<"/sessions/[slug
             <p>{session.description}</p>
           </div>
 
+          {session.links?.length ? <MediaPills media={session.links} className="mt-5" /> : null}
+
           <section className="mt-12" aria-labelledby="presenters">
-            <h2 id="presenters" className="text-xl font-medium leading-7 text-black">
+            <h2 id="presenters" className={h2}>
               Presenters
             </h2>
             <ol className="mt-4 border-t border-black/10">
               {session.presenters.map((p, i) => (
-                <li key={`${p.name}-${i}`} className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-black/10 py-6">
+                <li key={`${personName(p)}-${i}`} className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-black/10 py-6">
                   <span className="pt-px text-sm font-light tabular-nums text-neutral-500">{pad2(i + 1)}</span>
                   <div className="min-w-0">
-                    <div className="text-sm font-medium leading-5 text-ink">{p.name}</div>
+                    <PersonLine person={p} />
                     <h3 className="mt-1.5 font-serif text-xl font-medium leading-7 tracking-[-0.3px] text-ink">{p.topic}</h3>
-                    {p.source ? <div className="mt-1 text-sm leading-5 text-neutral-500">{p.source}</div> : null}
-                    {p.media.length > 0 ? (
-                      <ul className="mt-3 flex flex-wrap gap-2">
-                        {p.media.map((m) => (
-                          <li key={m.url}>
-                            <a
-                              href={m.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1 text-xs font-normal tracking-[0.02em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-beige-light"
-                            >
-                              {mediaLabel(m.kind, m.label)}
-                              <span aria-hidden="true">↗</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
+                    {p.summary ? <p className="mt-1 text-base font-extralight leading-7">{p.summary}</p> : null}
+                    {p.media?.length ? <MediaPills media={p.media} className="mt-3" /> : null}
                   </div>
                 </li>
               ))}
             </ol>
           </section>
+
+          {session.photos?.length ? (
+            <section className="mt-12" aria-labelledby="photos">
+              <h2 id="photos" className={h2}>
+                Photos
+              </h2>
+              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {session.photos.map((ph) => (
+                  <li key={ph.src}>
+                    <a href={ph.src} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-md bg-black/5">
+                      <Image
+                        src={ph.src}
+                        alt={ph.alt}
+                        width={ph.width}
+                        height={ph.height}
+                        sizes="(min-width: 1024px) 160px, (min-width: 640px) 25vw, 50vw"
+                        className="aspect-[3/4] h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {session.guests?.length ? (
+            <section className="mt-12" aria-labelledby="guests">
+              <h2 id="guests" className={h2}>
+                Also at the table
+              </h2>
+              <p className="mt-3 text-base font-extralight leading-7">
+                {session.guests.map((g, i) => (
+                  <span key={`${personName(g)}-${i}`}>
+                    {g.x ? (
+                      <a
+                        href={xUrl(g.x)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline decoration-gray-400 underline-offset-4 transition-colors hover:decoration-ink"
+                      >
+                        {personName(g)}
+                      </a>
+                    ) : (
+                      personName(g)
+                    )}
+                    {i < session.guests!.length - 2 ? ", " : i === session.guests!.length - 2 ? " and " : ""}
+                  </span>
+                ))}
+                , thanks for pulling up.
+              </p>
+            </section>
+          ) : null}
         </article>
 
         <aside className="min-w-0 lg:pt-[25px]">
           {upNext ? (
-            <section>
+            <section className="mb-4">
               <h2>
                 <Link href="/sessions" className="text-base font-medium text-black">
                   Up next from {site.name}
@@ -150,7 +203,7 @@ export default async function SessionPage({ params }: PageProps<"/sessions/[slug
           ) : null}
 
           {more.length > 0 ? (
-            <section className="mt-4">
+            <section className="mb-4">
               <h2>
                 <Link href="/sessions" className="text-base font-medium text-black">
                   More sessions
@@ -164,18 +217,22 @@ export default async function SessionPage({ params }: PageProps<"/sessions/[slug
             </section>
           ) : null}
 
-          <div className="mt-4 bg-white p-4">
+          <div className="bg-white p-4">
             <div className="text-sm font-medium leading-6 text-black">Session details</div>
             <div className="text-sm leading-6 text-card-red">
-              Session {pad2(session.number)} · {termCode(session.startsAt)}
+              Session {pad2(session.number)} · {termCode(session)}
             </div>
             <dl className="mt-3 space-y-2 text-sm leading-6">
               <div>
                 <dt className="sr-only">Time</dt>
                 <dd>
-                  {formatLongDate(session.startsAt)}
-                  <br />
-                  {formatTimeRange(session.startsAt, session.endsAt)}
+                  {formatLongDate(session)}
+                  {time ? (
+                    <>
+                      <br />
+                      {time}
+                    </>
+                  ) : null}
                 </dd>
               </div>
               <div>
@@ -186,6 +243,10 @@ export default async function SessionPage({ params }: PageProps<"/sessions/[slug
                   <br />
                   University of Waterloo
                 </dd>
+              </div>
+              <div>
+                <dt className="sr-only">Presenters</dt>
+                <dd>{presenterCount(session)}</dd>
               </div>
             </dl>
           </div>
@@ -203,7 +264,45 @@ function Dot() {
   );
 }
 
-function SideItem({ session }: { session: Session }) {
+function PersonLine({ person }: { person: Person }) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-2 text-sm leading-5">
+      {person.name ? <span className="font-medium text-ink">{person.name}</span> : null}
+      {person.x ? (
+        <a
+          href={xUrl(person.x)}
+          target="_blank"
+          rel="noreferrer"
+          className={person.name ? "text-neutral-500 transition-colors hover:text-ink" : "font-medium text-ink hover:underline"}
+        >
+          @{person.x}
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+function MediaPills({ media, className = "" }: { media: Media[]; className?: string }) {
+  return (
+    <ul className={`flex flex-wrap gap-2 ${className}`}>
+      {media.map((m) => (
+        <li key={m.url}>
+          <a
+            href={m.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1 text-xs font-normal tracking-[0.02em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-beige-light"
+          >
+            {mediaLabel(m.kind, m.label)}
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SideItem({ session }: { session: SessionEntry }) {
   return (
     <Link href={`/sessions/${session.slug}`} className="group flex">
       <div className="w-[160px] shrink-0">
@@ -216,7 +315,7 @@ function SideItem({ session }: { session: Session }) {
         <div className="mt-1 flex flex-row flex-wrap items-center text-xs font-thin text-neutral-500">
           <span className="whitespace-nowrap">{presenterCount(session)}</span>
           <span className="mx-1">·</span>
-          <span className="whitespace-nowrap">{formatShortDate(session.startsAt)}</span>
+          <span className="whitespace-nowrap">{formatShortDate(session)}</span>
         </div>
       </div>
     </Link>

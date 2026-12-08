@@ -11,11 +11,13 @@ Everything lives in `src/data/`:
 
 | File | What |
 | --- | --- |
-| `sessions.ts` | Past sessions: date/time, room, description, optional YouTube recording, and per-presenter topic + media links (`paper`, `slides`, `recording`, `code`, `notes`, `link`). Empty for now; there's a commented example entry at the top. |
+| `sessions.ts` | One entry per meetup (copy the Dec 7 one). Date, optional time, room, description, presenters (name and/or X handle, topic, summary, media links), guests, photos, and links like the recap post. The date is the URL (`/sessions/2026-12-07`); session numbers and playing cards come from date order. |
 | `members.ts` | Name + email. Rendered lower-cased on `/members`. "Join Us" links there. |
 | `site.ts` | Club name, description, footer tagline and footer links. |
 
 All visible text is lower-cased with CSS (`lowercase` on `<body>`), so type content in normal case.
+
+Photos for a session go in `public/sessions/<date>/` and are listed in its `photos` array (width, height, alt text).
 
 Each session gets a playing card by its number (#1 → A♠, #2 → 2♥, …) and a Waterloo term badge (W/S/F + year) computed from its date.
 

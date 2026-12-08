@@ -2,10 +2,9 @@ export const site = {
   name: "WAT's on Your Plate",
   shortName: "WATYP",
   description:
-    "Waterloo students and researchers present and discuss the latest research at WAT's on Your Plate.",
+    "Every other week, Waterloo first years get together to show off what they've built, shipped, and thought about.",
   tagline: "bet on us.",
   year: 2026,
-  timeZone: "America/Toronto",
 } as const;
 
 export const footerColumns: {

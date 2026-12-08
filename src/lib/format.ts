@@ -1,50 +1,53 @@
-import { site } from "@/data/site";
-import type { MediaKind, Session } from "@/data/sessions";
+import type { MediaKind, Person, Session } from "@/data/sessions";
 
-const tz = site.timeZone;
-
-const fmt = (opts: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("en-US", { timeZone: tz, ...opts });
+// Session dates are calendar dates ("2026-12-07") in Waterloo time. Format
+// them as UTC midnight so the day never shifts with the server's time zone.
+const day = (date: string) => new Date(`${date}T00:00:00Z`);
+const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...opts });
 
 const monthDayFmt = fmt({ month: "short", day: "numeric" });
 const weekdayFmt = fmt({ weekday: "short" });
-const timeFmt = fmt({ hour: "numeric", minute: "2-digit" });
 const shortDateFmt = fmt({ month: "short", day: "numeric", year: "numeric" });
 const longDateFmt = fmt({ weekday: "long", month: "long", day: "numeric", year: "numeric" });
-const monthYearFmt = fmt({ month: "numeric", year: "2-digit" });
 
-/** "Nov 5" */
-export const formatMonthDay = (iso: string) => monthDayFmt.format(new Date(iso));
+/** "Dec 7" */
+export const formatMonthDay = (s: Session) => monthDayFmt.format(day(s.date));
 
-/** "Thu · 6:30 PM" */
-export const formatWeekdayTime = (iso: string) =>
-  `${weekdayFmt.format(new Date(iso))} · ${timeFmt.format(new Date(iso))}`;
+/** "Dec 7, 2026" */
+export const formatShortDate = (s: Session) => shortDateFmt.format(day(s.date));
 
-/** "6:30 PM" */
-export const formatTime = (iso: string) => timeFmt.format(new Date(iso));
+/** "Monday, December 7, 2026" */
+export const formatLongDate = (s: Session) => longDateFmt.format(day(s.date));
 
-/** "6:30 – 8:00 PM" */
-export function formatTimeRange(start: string, end: string) {
-  const a = timeFmt.format(new Date(start));
-  const b = timeFmt.format(new Date(end));
-  // Intl puts a narrow no-break space before AM/PM; split on any whitespace.
-  const [aTime, aPeriod] = a.split(/\s/);
-  const [, bPeriod] = b.split(/\s/);
-  return aPeriod === bPeriod ? `${aTime} – ${b}` : `${a} – ${b}`;
+/** "18:30" → { text: "6:30", period: "PM" } */
+function clock(hhmm: string) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return { text: `${h % 12 || 12}:${String(m).padStart(2, "0")}`, period: h >= 12 ? "PM" : "AM" };
 }
 
-/** "Nov 5, 2026" */
-export const formatShortDate = (iso: string) => shortDateFmt.format(new Date(iso));
+/** "6:30 – 8:00 PM", "6:30 PM", or null when no time is set. */
+export function formatTimeRange(s: Session): string | null {
+  if (!s.start) return null;
+  const a = clock(s.start);
+  if (!s.end) return `${a.text} ${a.period}`;
+  const b = clock(s.end);
+  return a.period === b.period
+    ? `${a.text} – ${b.text} ${b.period}`
+    : `${a.text} ${a.period} – ${b.text} ${b.period}`;
+}
 
-/** "Thursday, November 5, 2026" */
-export const formatLongDate = (iso: string) => longDateFmt.format(new Date(iso));
+/** "Mon · 6:30 PM", or just "Mon". */
+export function formatWeekdayTime(s: Session) {
+  const wd = weekdayFmt.format(day(s.date));
+  if (!s.start) return wd;
+  const c = clock(s.start);
+  return `${wd} · ${c.text} ${c.period}`;
+}
 
 /** Waterloo term code: W (Jan–Apr), S (May–Aug), F (Sep–Dec) + 2-digit year. */
-export function termCode(iso: string) {
-  const [month, year] = monthYearFmt.format(new Date(iso)).split("/");
-  const m = Number(month);
-  const t = m <= 4 ? "W" : m <= 8 ? "S" : "F";
-  return `${t}${year}`;
+export function termCode(s: Session) {
+  const [y, m] = s.date.split("-").map(Number);
+  return `${m <= 4 ? "W" : m <= 8 ? "S" : "F"}${String(y).slice(-2)}`;
 }
 
 const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
@@ -62,12 +65,19 @@ export const pad2 = (n: number) => String(n).padStart(2, "0");
 export const presenterCount = (s: Session) =>
   `${s.presenters.length} ${s.presenters.length === 1 ? "presenter" : "presenters"}`;
 
+/** A person's display name: their name, else their @handle. */
+export const personName = (p: Person) => p.name ?? (p.x ? `@${p.x}` : "");
+
+export const xUrl = (handle: string) => `https://x.com/${handle}`;
+
 const MEDIA_LABELS: Record<MediaKind, string> = {
-  paper: "Paper",
+  github: "GitHub",
+  demo: "Demo",
   slides: "Slides",
   recording: "Recording",
-  code: "Code",
+  paper: "Paper",
   notes: "Notes",
+  post: "Post",
   link: "Link",
 };
 
@@ -87,7 +97,7 @@ export function youtubeId(url: string): string | null {
   return null;
 }
 
-/** "Alex Chen, Priya Raman and Jordan Lee" */
+/** "a, b and c" */
 export function joinNames(names: string[]) {
   if (names.length <= 1) return names.join("");
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;

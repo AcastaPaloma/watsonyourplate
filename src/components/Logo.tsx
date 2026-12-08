@@ -24,6 +24,7 @@ export function WaterlooLockup({ className = "h-10 w-auto" }: { className?: stri
       width={198}
       height={47}
       unoptimized
+      loading="eager"
       className={className}
     />
   );
