@@ -105,7 +105,8 @@ body {
 
 .aura {
   position: absolute;
-  inset: -12% -18%;
+  /* at least 140px above and below, so a short list still gets a round glow */
+  inset: min(-12%, -140px) -18%;
   pointer-events: none;
   filter: blur(56px);
   background:

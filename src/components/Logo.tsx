@@ -1,16 +1,30 @@
-/** Card-red square with a white W — sized and weighted like YC's Y mark. */
-export function Logo({ className = "h-10 w-10" }: { className?: string }) {
+import Image from "next/image";
+
+/** University of Waterloo shield — sits where YC puts its Y. */
+export function Logo({ className = "h-10 w-auto" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" focusable="false">
-      <rect width="48" height="48" fill="#C8102E" />
-      <path
-        d="M11.6 12.6 17.5 35.4 24 18.6 30.5 35.4 36.4 12.6"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="3.1"
-        strokeLinejoin="miter"
-        strokeMiterlimit="10"
-      />
-    </svg>
+    <Image
+      src="/uwaterloo-shield.svg"
+      alt=""
+      width={41}
+      height={47}
+      unoptimized
+      priority
+      className={className}
+    />
+  );
+}
+
+/** Official white-on-black University of Waterloo logo, as used on uwaterloo.ca. */
+export function WaterlooLockup({ className = "h-10 w-auto" }: { className?: string }) {
+  return (
+    <Image
+      src="/uwaterloo-logo.svg"
+      alt="University of Waterloo"
+      width={198}
+      height={47}
+      unoptimized
+      className={className}
+    />
   );
 }

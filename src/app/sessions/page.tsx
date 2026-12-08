@@ -5,16 +5,17 @@ import { getSessions } from "@/data/sessions";
 
 export const metadata: Metadata = {
   title: "Past Sessions",
-  description: "Every session we've run, newest first: who presented, what they read, and where to find it.",
 };
 
 export default function SessionsPage() {
+  const sessions = getSessions();
   return (
-    <PageIntro
-      title="Past Sessions"
-      description="Every session we've run, newest first. Open one for its presenters, topics, and media."
-    >
-      <SessionGrid sessions={getSessions()} />
+    <PageIntro title="Past Sessions">
+      {sessions.length > 0 ? (
+        <SessionGrid sessions={sessions} />
+      ) : (
+        <p className="mb-16 mt-6 text-lg font-extralight leading-8 text-neutral-500">No sessions yet.</p>
+      )}
     </PageIntro>
   );
 }

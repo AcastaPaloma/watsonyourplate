@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "./Logo";
+import { WaterlooLockup } from "./Logo";
 import { footerColumns, site } from "@/data/site";
 
 const isExternal = (href: string) => /^https?:\/\//.test(href);
@@ -12,17 +12,16 @@ export function SiteFooter() {
       </h2>
       <div className="mx-auto max-w-page px-6 py-12 lg:py-16">
         <div className="flex flex-col space-y-8 md:flex-row md:items-start md:justify-between md:space-y-0">
-          <div className="flex flex-col items-start md:max-w-xs md:shrink-0">
-            <div className="flex flex-row items-center gap-3">
-              <Link href="/" title={site.name} className="block h-10 w-10 shrink-0">
-                <span className="sr-only">{site.name}</span>
-                <Logo />
-              </Link>
+          <div className="flex flex-col items-start md:shrink-0">
+            <div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-3">
+              <a href="https://uwaterloo.ca" target="_blank" rel="noreferrer" className="block shrink-0">
+                <WaterlooLockup />
+              </a>
               <h3 className="text-base font-light text-beige-light">{site.tagline}</h3>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 items-start gap-8 sm:grid-cols-3 md:ml-16 md:gap-16 lg:ml-24 lg:gap-20">
+          <div className="flex items-start gap-8 md:ml-16 md:gap-16 lg:ml-24 lg:gap-20">
             {footerColumns.map((col) => (
               <div key={col.heading}>
                 <h3 className="text-sm font-medium tracking-wider text-beige-light">{col.heading}</h3>

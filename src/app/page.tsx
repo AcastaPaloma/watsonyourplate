@@ -4,9 +4,10 @@ import { site } from "@/data/site";
 import { getSessions } from "@/data/sessions";
 
 export default function Home() {
+  const sessions = getSessions();
   return (
     <PageIntro title={site.name} description={site.description}>
-      <SessionGrid sessions={getSessions()} />
+      {sessions.length > 0 ? <SessionGrid sessions={sessions} /> : null}
     </PageIntro>
   );
 }

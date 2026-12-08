@@ -46,7 +46,7 @@ export function MobileMenu() {
             ))}
           </ul>
           <Link
-            href="/join"
+            href="/members"
             onClick={close}
             className="mt-3 flex h-10 items-center justify-center rounded-full bg-black px-5 pb-[2px] font-serif text-sm font-normal italic tracking-[0.015rem] text-white"
           >

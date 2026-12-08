@@ -17,7 +17,11 @@ import {
 } from "@/lib/format";
 
 export function generateStaticParams() {
-  return getSessions().map((s) => ({ slug: s.slug }));
+  const sessions = getSessions();
+  // Cache Components needs at least one param at build time; with no sessions
+  // yet, build a stand-in that resolves to the 404 page.
+  if (sessions.length === 0) return [{ slug: "__none__" }];
+  return sessions.map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/sessions/[slug]">): Promise<Metadata> {

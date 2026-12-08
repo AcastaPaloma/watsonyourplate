@@ -1,7 +1,9 @@
 # WAT's on Your Plate
 
 Site for the University of Waterloo paper club. Next.js 16 (App Router) + TypeScript + Tailwind v4, fully static.
-Layout and type follow YC's Paper Club library page.
+Layout and type follow YC's Paper Club library page. The University of Waterloo logo
+(`public/uwaterloo-logo.svg`, from uwaterloo.ca) is used with the university's approval; the header uses its shield
+(`public/uwaterloo-shield.svg`, the same artwork without the wordmark).
 
 ## Editing content
 
@@ -9,11 +11,9 @@ Everything lives in `src/data/`:
 
 | File | What |
 | --- | --- |
-| `sessions.ts` | Past sessions: date/time, room, description, optional YouTube recording, and per-presenter topic + media links (`paper`, `slides`, `recording`, `code`, `notes`, `link`). |
-| `members.ts` | Name + email. Rendered lower-cased on `/members`. |
-| `site.ts` | Club name, description, footer tagline/links, and `joinUrl` (the "Get on the list" button on `/join`). |
-
-The current sessions and members are **placeholders**. The paper links are real; the people, rooms and dates are not.
+| `sessions.ts` | Past sessions: date/time, room, description, optional YouTube recording, and per-presenter topic + media links (`paper`, `slides`, `recording`, `code`, `notes`, `link`). Empty for now; there's a commented example entry at the top. |
+| `members.ts` | Name + email. Rendered lower-cased on `/members`. "Join Us" links there. |
+| `site.ts` | Club name, description, footer tagline and footer links. |
 
 Each session gets a playing card by its number (#1 → A♠, #2 → 2♥, …) and a Waterloo term badge (W/S/F + year) computed from its date.
 

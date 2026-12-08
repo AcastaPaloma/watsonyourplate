@@ -9,7 +9,7 @@ const navLink =
 export function JoinButton({ className = "" }: { className?: string }) {
   return (
     <Link
-      href="/join"
+      href="/members"
       className={`flex h-10 items-center justify-center rounded-full bg-black px-5 pb-[2px] font-serif text-sm font-normal italic tracking-[0.015rem] text-white transition-opacity hover:opacity-80 ${className}`}
     >
       Join Us
@@ -29,7 +29,7 @@ export function SiteHeader() {
             </Link>
           </div>
           <div className="flex shrink-0 items-center">
-            <Link href="/" title={site.name} className="inline-block h-10 w-10">
+            <Link href="/" title={site.name} className="inline-flex h-10 items-center">
               <span className="sr-only">{site.name}</span>
               <Logo />
             </Link>
@@ -47,7 +47,7 @@ export function SiteHeader() {
 
       {/* mobile */}
       <nav className="relative flex items-center justify-center px-2 py-2 md:hidden">
-        <Link href="/" title={site.name} className="my-1 inline-block h-10 w-10">
+        <Link href="/" title={site.name} className="my-1 inline-flex h-10 items-center">
           <span className="sr-only">{site.name}</span>
           <Logo />
         </Link>
