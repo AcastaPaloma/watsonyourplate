@@ -17,7 +17,7 @@ const name = site.name.toLowerCase();
 const description = site.description.toLowerCase();
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://watyp.vercel.app"),
+  metadataBase: new URL("https://watoyp.xyz"),
   title: {
     default: name,
     template: `%s | ${name}`,

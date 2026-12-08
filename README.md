@@ -33,5 +33,5 @@ Source Serif 4, as YC does.
 ```bash
 npm install
 npm run dev            # http://localhost:3000
-npx vercel --prod      # deploy (project: watyp)
+npx vercel --prod      # deploy (project: watyp) → https://watoyp.xyz
 ```
