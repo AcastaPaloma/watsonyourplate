@@ -73,7 +73,7 @@ export type Session = {
 const sessions: Session[] = [
   {
     date: "2026-12-07",
-    title: "What are Waterloo's first years up to?",
+    title: "What's Waterloo up to?",
     location: "E7",
     locationDetail: "Engineering 7",
     description:
