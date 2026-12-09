@@ -8,4 +8,5 @@ export const members: Member[] = [
   { name: "Nathan Yan", email: "nathanyan2008p@gmail.com" },
   { name: "Kuan Yi Wang", email: "ky7wang@uwaterloo.ca" },
   { name: "Shao Ming Wu", email: "smwu007@gmail.com" },
+  { name: "Eason Huang", email: "eason.huang@uwaterloo.ca" },
 ];
