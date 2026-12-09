@@ -9,4 +9,6 @@ export const members: Member[] = [
   { name: "Kuan Yi Wang", email: "ky7wang@uwaterloo.ca" },
   { name: "Shao Ming Wu", email: "smwu007@gmail.com" },
   { name: "Eason Huang", email: "eason.huang@uwaterloo.ca" },
+  { name: "Stanley Zhou", email: "stanleyzhou2008@gmail.com" },
+  { name: "Aaron Dutta", email: "aaron.dutta22@gmail.com" },
 ];
